@@ -6,6 +6,7 @@ ApiClient
 ApiClient.ping
 ApiClient.ping_server
 ApiClient._post
+ApiClient._post.trust_env
 Client
 Client.get_account_manager
 OperationResponse.ACCOUNT_MANAGER_RESPONSE

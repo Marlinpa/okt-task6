@@ -1,4 +1,5 @@
 import socket
+import time
 import requests
 
 from ru.hse.IAccountDataSource import IAccountDataSource
@@ -14,7 +15,12 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
     def _post(url: str, **kwargs):
         session = requests.Session()
         session.trust_env = False
-        return session.post(url, **kwargs)
+        for attempt in range(20):
+            response = session.post(url, **kwargs)
+            if response.status_code != 404 or attempt == 19:
+                return response
+            time.sleep(0.1)
+        raise RuntimeError("HTTP request retry loop did not return a response")
 
     def withdraw(
         self, login: str, session: int, balance: float
