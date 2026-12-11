@@ -12,3 +12,6 @@ __pycache__/
 dist/
 build/
 *.egg-info/
+server/*.lck
+server/*.script
+server/*.properties
