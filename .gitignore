@@ -17,3 +17,5 @@ server/*.script
 server/*.properties
 !server/accounts.properties
 !server/accounts.script
+ci-artifact/
+Task6_final.zip
