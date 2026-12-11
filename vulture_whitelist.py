@@ -5,6 +5,7 @@ from ru.hse.client.Client import Client
 ApiClient
 ApiClient.ping
 ApiClient.ping_server
+ApiClient._post
 Client
 Client.get_account_manager
 OperationResponse.ACCOUNT_MANAGER_RESPONSE

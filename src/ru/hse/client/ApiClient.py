@@ -10,6 +10,12 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
     def __init__(self, url: str):
         self.connection_uri = url
 
+    @staticmethod
+    def _post(url: str, **kwargs):
+        session = requests.Session()
+        session.trust_env = False
+        return session.post(url, **kwargs)
+
     def withdraw(
         self, login: str, session: int, balance: float
     ) -> OperationResponse:
@@ -17,7 +23,7 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
         json_body = {"login": login, "session": session, "amount": balance}
         headers = {"Content-Type": "application/json"}
         try:
-            response = requests.post(
+            response = self._post(
                 f"{self.connection_uri}/account/withdraw",
                 json=json_body,
                 headers=headers,
@@ -38,7 +44,7 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
         json_body = {"login": login, "session": session, "amount": balance}
         headers = {"Content-Type": "application/json"}
         try:
-            response = requests.post(
+            response = self._post(
                 f"{self.connection_uri}/account/deposit",
                 json=json_body,
                 headers=headers,
@@ -57,7 +63,7 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
         json_body = {"login": login, "session": session}
         headers = {"Content-Type": "application/json"}
         try:
-            response = requests.post(
+            response = self._post(
                 f"{self.connection_uri}/account/balance",
                 json=json_body,
                 headers=headers,
@@ -76,7 +82,7 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
         data = {"login": login, "password": password}
         headers = {"Content-Type": "application/json"}
         try:
-            response = requests.post(
+            response = self._post(
                 f"{self.connection_uri}/register",
                 json=data,
                 headers=headers,
@@ -108,7 +114,7 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
         headers = {"Content-Type": "application/json"}
 
         try:
-            response = requests.post(
+            response = self._post(
                 f"{self.connection_uri}/login",
                 json=data,
                 headers=headers,
@@ -128,7 +134,7 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
         json_body = {"login": login, "session": active_session}
         headers = {"Content-Type": "application/json"}
         try:
-            response = requests.post(
+            response = self._post(
                 f"{self.connection_uri}/account/logout",
                 json=json_body,
                 headers=headers,
