@@ -106,3 +106,5 @@ Bandit для `tests/` сообщил 182 предупреждения уров�
 Финальный GitHub Actions запуск №48772657116 завершён успешно: все семь шагов зелёные, включая Black, Flake8, cognitive complexity, Pyrefly, Vulture, Bandit, pytest и загрузку artifact. Полный фактический отчёт скачан в `ci-artifact/ci-report.md`.
 
 Ссылка на запуск: https://github.com/Marlinpa/okt-task6/actions/runs/48772657116
+
+Последний опубликованный коммит также проверен успешно: https://github.com/Marlinpa/okt-task6/actions/runs/48772924998
