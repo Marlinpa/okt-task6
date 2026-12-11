@@ -15,3 +15,5 @@ build/
 server/*.lck
 server/*.script
 server/*.properties
+!server/accounts.properties
+!server/accounts.script
