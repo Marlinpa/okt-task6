@@ -1,0 +1,3 @@
+Команда: flake8 src --max-cognitive-complexity=7 --select=CCR001
+Код возврата: 0
+Вывод отсутствует: превышений cognitive complexity нет.
