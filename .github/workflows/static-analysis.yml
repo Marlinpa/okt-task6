@@ -1,0 +1,83 @@
+name: Static analysis
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install dependencies and analyzers
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt black flake8 flake8-cognitive-complexity pyrefly vulture bandit
+
+      - name: Run checks in the required order
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          failures=0
+
+          run_check() {
+            local name="$1"
+            shift
+            set +e
+            "$@" 2>&1 | tee "reports/${name}.txt"
+            local status=${PIPESTATUS[0]}
+            set -e
+            if [ "$status" -ne 0 ]; then
+              failures=$((failures + 1))
+            fi
+          }
+
+          run_check black black src --check --diff
+          run_check flake8 flake8 src --extend-ignore=CCR001
+          run_check cognitive-complexity flake8 src --max-cognitive-complexity=7 --select=CCR001
+          run_check pyrefly pyrefly check
+          run_check vulture vulture src vulture_whitelist.py
+          run_check bandit bandit -r src
+          run_check pytest pytest
+
+          {
+            echo "# Static analysis report"
+            echo
+            for report in reports/*.txt; do
+              echo "## ${report}"
+              echo
+              echo '```text'
+              cat "$report"
+              echo '```'
+            done
+          } > reports/ci-report.md
+
+          exit "$failures"
+
+      - name: Publish report to job summary
+        if: always()
+        run: cat reports/ci-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload reports
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-analysis-report
+          path: reports/
